@@ -217,7 +217,8 @@ def print_summary(
         else:
             log.warning(f"Scan completed with {total} finding(s).")
         
-        log.info(f"All findings have been filtered starting from {config.get("severity", {}).get("minimum")}")
+        if config.get("severity", {}).get("minimum") != "LOW":
+            log.info(f"All findings have been filtered starting from {config.get("severity", {}).get("minimum")}")
 
         log.info(f"Scan time: {scan_duration:.2f} seconds")
     else:
@@ -252,7 +253,8 @@ def print_summary(
         else:
             print(f"Scan completed with {total} finding(s).")
         
-        print(f"All findings have been filtered starting from {config.get("severity", {}).get("minimum")}")
+        if config.get("severity", {}).get("minimum") != "LOW":
+            print(f"All findings have been filtered starting from {config.get("severity", {}).get("minimum")}")
 
         print(f"Scan time: {scan_duration:.2f} seconds")
 
