@@ -38,6 +38,8 @@ class Report:
             ),
             "target": self.directory,
             "scan_duration": round(self.scan_duration, 2),
+            "filter": self.config.get("severity", {}).get("minimum"),
+            "disabled_rules": self.config.get("rules", {}).get("disabled", []),
         }
 
     def generate_summary(self) -> dict:
