@@ -18,6 +18,15 @@ class Report:
         self.findings = findings
         self.scan_duration = scan_duration
         self.directory = directory
+        self.config = get_config()
+
+        disabled_rules = self.config.get("rules", {}).get("disabled", [])
+
+        self.findings = [
+            finding
+            for finding in self.findings
+            if finding.rule_id not in disabled_rules
+        ]
 
     def generate_metadata(self) -> dict:
         return {
@@ -37,7 +46,6 @@ class Report:
             if hasattr(finding.severity, "name")
             else str(finding.severity)
             for finding in self.findings
-            if finding.rule_id not in get_config().get("rules", {}).get("disabled", [])
         )
 
         summary = {
@@ -66,7 +74,7 @@ class Report:
             "line": finding.line,
             "severity": severity,
         }
-
+        
     def generate_json(self) -> dict:
         return {
             "metadata": self.generate_metadata(),
