@@ -7,12 +7,21 @@ from time import perf_counter
 from colored_print import log
 
 from mauditor import __version__
+from mauditor.cli.formatting import hyperlink
+from mauditor.config.defaults import get_config
 from mauditor.core.auditor import Auditor
 from mauditor.core.models import Finding, Severity
-from mauditor.core.rules.registry import Registry
-from mauditor.cli.formatting import hyperlink
 from mauditor.core.report import Report
-from mauditor.config.defaults import get_config
+from mauditor.core.rules.registry import Registry
+
+
+SEVERITY_ORDER = {
+    "INFO": 0,
+    "LOW": 1,
+    "MEDIUM": 2,
+    "HIGH": 3,
+    "CRITICAL": 4,
+}
 
 
 def create_parser() -> argparse.ArgumentParser:
@@ -56,7 +65,7 @@ def create_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Show available security rules.",
     )
-    
+
     parser.add_argument(
         "--noreport",
         action="store_true",
@@ -66,51 +75,80 @@ def create_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def filter_findings(
+    findings: list[Finding],
+    config: dict,
+) -> list[Finding]:
+    disabled_rules = config.get("rules", {}).get("disabled", [])
+    minimum = config.get("severity", {}).get("minimum", "LOW")
+
+    if minimum not in SEVERITY_ORDER:
+        raise ValueError(f"Invalid minimum severity: {minimum}")
+
+    minimum_level = SEVERITY_ORDER[minimum]
+
+    return [
+        finding
+        for finding in findings
+        if (
+            finding.rule_id not in disabled_rules
+            and SEVERITY_ORDER[finding.severity.name] >= minimum_level
+        )
+    ]
+
+
 def print_rules() -> None:
     registry = Registry.default()
-
     config = get_config()
-    if config.get("output", {}).get("colors", True):
+
+    disabled_rules = config.get("rules", {}).get("disabled", [])
+    colors = config.get("output", {}).get("colors", True)
+
+    if colors:
         log.pink("=" * 80)
         log.pink("  AVAILABLE SECURITY RULES")
         log.pink("=" * 80)
-
-        for rule_id, rule_class in sorted(
-            registry.get_all_rules().items()
-        ):
-            rule = rule_class()
-
-            log.info(
-                f"{rule_id:<10} | "
-                f"{rule.__class__.__name__:<40} | "
-                f"Severity: {rule.severity.name:<8}"
-            )
-
-        log.pink("=" * 80)
-        log.success(f"Total rules: {len(registry.get_all_rules())}")
     else:
         print("=" * 80)
         print("  AVAILABLE SECURITY RULES")
         print("=" * 80)
-        
-        for rule_id, rule_class in sorted(
-            registry.get_all_rules().items()
-        ):
-            rule = rule_class()
-        
-            print(
-                f"{rule_id:<10} | "
-                f"{rule.__class__.__name__:<40} | "
-                f"Severity: {rule.severity.name:<8}"
-            )
-        
+
+    for rule_id, rule_class in sorted(
+        registry.get_all_rules().items()
+    ):
+        rule = rule_class()
+
+        status = (
+            " (DISABLED)"
+            if rule_id in disabled_rules
+            else ""
+        )
+
+        message = (
+            f"{rule_id:<10} | "
+            f"{rule.__class__.__name__:<40} | "
+            f"Severity: {rule.severity.name:<8}"
+            f"{status}"
+        )
+
+        if colors:
+            log.info(message)
+        else:
+            print(message)
+
+    if colors:
+        log.pink("=" * 80)
+        log.success(f"Total rules: {len(registry.get_all_rules())}")
+    else:
         print("=" * 80)
         print(f"Total rules: {len(registry.get_all_rules())}")
 
 
 def print_header(target: Path) -> None:
     config = get_config()
-    if config.get("output", {}).get("colors", True):
+    colors = config.get("output", {}).get("colors", True)
+
+    if colors:
         log.pink("=" * 60)
         log.pink("  MAUDITOR - PYTHON SECURITY AUDITOR")
         log.pink("=" * 60)
@@ -130,13 +168,18 @@ def print_header(target: Path) -> None:
 
 def print_finding(index: int, finding: Finding) -> None:
     config = get_config()
+    colors = config.get("output", {}).get("colors", True)
+
     location = hyperlink(
         str(finding.file_path),
-        Path(finding.file_path)
-        )
-    if config.get("output", {}).get("colors", True):
-        log("-" * 60)
+        Path(finding.file_path),
+    )
 
+    severity = finding.severity
+    severity_message = f"Severity: {severity.name}"
+
+    if colors:
+        log("-" * 60)
         log.info(f"Finding #{index}")
         log(f"Rule ID:  {finding.rule_id}")
         log(f"Category: {finding.category}")
@@ -144,9 +187,6 @@ def print_finding(index: int, finding: Finding) -> None:
         log(f"Message:  {finding.message}")
         log(f"Location: {location}")
         log(f"Line:     {finding.line}")
-
-        severity = finding.severity
-        severity_message = f"Severity: {severity.name}"
 
         if severity == Severity.CRITICAL:
             log.critical(severity_message)
@@ -156,9 +196,9 @@ def print_finding(index: int, finding: Finding) -> None:
             log.warning(severity_message)
         else:
             log.info(severity_message)
+
     else:
         print("-" * 60)
-
         print(f"Finding #{index}")
         print(f"Rule ID:  {finding.rule_id}")
         print(f"Category: {finding.category}")
@@ -166,39 +206,42 @@ def print_finding(index: int, finding: Finding) -> None:
         print(f"Message:  {finding.message}")
         print(f"Location: {location}")
         print(f"Line:     {finding.line}")
-
-        severity = finding.severity
-        severity_message = f"Severity: {severity.name}"
-
-        if severity == Severity.CRITICAL:
-            print(severity_message)
-        elif severity == Severity.HIGH:
-            print(severity_message)
-        elif severity == Severity.MEDIUM:
-            print(severity_message)
-        else:
-            print(severity_message)
+        print(severity_message)
 
 
 def print_summary(
     findings: list[Finding],
-    scan_duration: float
+    scan_duration: float,
 ) -> None:
     config = get_config()
-    if config.get("output", {}).get("colors", True):
+    colors = config.get("output", {}).get("colors", True)
+
+    total = len(findings)
+    counts = Counter(
+        finding.severity for finding in findings
+    )
+
+    if colors:
         log("\n" + "=" * 60)
         log.pink("  SCAN SUMMARY")
         log("=" * 60)
+    else:
+        print("\n" + "=" * 60)
+        print("  SCAN SUMMARY")
+        print("=" * 60)
 
-        total = len([findings for i in range(len(findings)) if findings[i].rule_id not in config.get("rules", {}).get("disabled", [])])
-        log(f"Total findings: {total}")
+    message = f"Total findings: {total}"
 
-        counts = Counter(finding.severity for finding in findings if finding.rule_id not in get_config().get("rules", {}).get("disabled", []))
+    if colors:
+        log(message)
+    else:
+        print(message)
 
-        for severity in Severity:
-            count = counts.get(severity, 0)
-            message = f"{severity.name:<10}: {count}"
+    for severity in Severity:
+        count = counts.get(severity, 0)
+        message = f"{severity.name:<10}: {count}"
 
+        if colors:
             if severity == Severity.CRITICAL:
                 log.critical(message)
             elif severity == Severity.HIGH:
@@ -207,56 +250,61 @@ def print_summary(
                 log.warning(message)
             else:
                 log.info(message)
+        else:
+            print(message)
 
+    if colors:
         log("=" * 60)
-
-        if total == 0:
-            log.success(
-                "No findings found. Your scan completed successfully."
-            )
-        else:
-            log.warning(f"Scan completed with {total} finding(s).")
-        
-        if config.get("severity", {}).get("minimum") != "LOW":
-            log.info(f"All findings have been filtered starting from {config.get("severity", {}).get("minimum")}")
-
-        log.info(f"Scan time: {scan_duration:.2f} seconds")
     else:
-        print("\n" + "=" * 60)
-        print("  SCAN SUMMARY")
         print("=" * 60)
 
-        total = len(findings)
-        print(f"Total findings: {total}")
+    if total == 0:
+        message = (
+            "No findings found. Your scan completed successfully."
+        )
 
-        counts = Counter(finding.severity for finding in findings)
-
-        for severity in Severity:
-            count = counts.get(severity, 0)
-            message = f"{severity.name:<10}: {count}"
-
-            if severity == Severity.CRITICAL:
-                print(message)
-            elif severity == Severity.HIGH:
-                print(message)
-            elif severity == Severity.MEDIUM:
-                print(message)
-            else:
-                print(message)
-
-        print("=" * 60)
-
-        if total == 0:
-            print(
-                "No findings found. Your scan completed successfully."
-            )
+        if colors:
+            log.success(message)
         else:
-            print(f"Scan completed with {total} finding(s).")
-        
-        if config.get("severity", {}).get("minimum") != "LOW":
-            print(f"All findings have been filtered starting from {config.get("severity", {}).get("minimum")}")
+            print(message)
+    else:
+        message = f"Scan completed with {total} finding(s)."
 
-        print(f"Scan time: {scan_duration:.2f} seconds")
+        if colors:
+            log.warning(message)
+        else:
+            print(message)
+
+    disabled_rules = config.get("rules", {}).get("disabled", [])
+
+    if disabled_rules:
+        message = (
+            f"Disabled rules: {', '.join(disabled_rules)}"
+        )
+
+        if colors:
+            log.info(message)
+        else:
+            print(message)
+
+    minimum = config.get("severity", {}).get("minimum", "LOW")
+
+    if minimum != "LOW":
+        message = (
+            f"Findings filtered starting from severity: {minimum}"
+        )
+
+        if colors:
+            log.info(message)
+        else:
+            print(message)
+
+    message = f"Scan time: {scan_duration:.2f} seconds"
+
+    if colors:
+        log.info(message)
+    else:
+        print(message)
 
 
 def main() -> int:
@@ -288,34 +336,38 @@ def main() -> int:
 
     findings = Auditor().run(target)
 
+    filtered_findings = filter_findings(findings, config)
+
     for index, finding in enumerate(findings, start=1):
-        if config.get("rules", {}).get("disabled", []) and finding.rule_id not in config.get("rules", {}).get("disabled"):
-            if config.get("severity", {}).get("minimum", "LOW"):
-                print_finding(index, finding)
-            elif config.get("severity", {}).get("minimum", "MEDIUM") and str(finding.severity) in ["MEDIUM", "HIGH", "CRITICAL"]:
-                print_finding(index, finding)
-            elif config.get("severity", {}).get("minimum", "HIGH") and str(finding.severity) in ["HIGH", "CRITICAL"]:
-                print_finding(index, finding)
-            elif config.get("severity", {}).get("minimum", "CRITICAL") and str(finding.severity) in ["CRITICAL"]:
-                print_finding(index, finding)
+        if finding in filtered_findings:
+            print_finding(index, finding)
 
     scan_duration = perf_counter() - start_time
 
     if config.get("output", {}).get("show_summary", True):
-        print_summary(findings, scan_duration)
+        print_summary(filtered_findings, scan_duration)
 
-    if not args.noreport and config.get("report", {}).get("enabled", True):
+    report_enabled = (
+        config.get("report", {}).get("enabled", True)
+        and not args.noreport
+    )
+
+    if report_enabled:
         report = Report(
             findings=findings,
             scan_duration=scan_duration,
-            directory=str(target.resolve())
+            directory=str(target.resolve()),
         )
 
         report_path = report.write_json("reports")
 
-    if config.get("report", {}).get("enabled", True) and config.get("output", {}).get("colors", True):
-        log.success(f"Report generated: {report_path}")
-    elif config.get("report", {}).get("enabled", True):
-        print(f"Report generated: {report_path}")
+        if config.get("output", {}).get("colors", True):
+            log.success(f"Report generated: {report_path}")
+        else:
+            print(f"Report generated: {report_path}")
 
-    return 1 if findings else 0
+    return 1 if filtered_findings else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
