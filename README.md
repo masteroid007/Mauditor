@@ -2,9 +2,9 @@
 
 **A modular security auditing tool for Python projects.**
 
-Mauditor is an open-source command-line tool designed to analyze Python codebases and identify potential security issues through static analysis.
+Mauditor is an open-source command-line security auditing tool designed to analyze Python codebases and identify potential security vulnerabilities through static analysis.
 
-Its modular architecture makes security checks extensible, maintainable, and easy to integrate into developer workflows.
+Built around Python's Abstract Syntax Trees (AST), Mauditor provides an extensible rule-based architecture to detect insecure coding practices, exposed credentials, and potentially dangerous operations.
 
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
@@ -12,37 +12,37 @@ Its modular architecture makes security checks extensible, maintainable, and eas
 ## Features
 
 - **Static Analysis** — Analyze Python source code using Abstract Syntax Trees (AST).
-- **Security Rules** — Detect potentially unsafe coding practices and security vulnerabilities.
+- **138 Security Rules** — Detect a wide range of potentially unsafe coding practices and security vulnerabilities.
+- **14 Security Categories** — Organize security checks into dedicated modules.
 - **Modular Architecture** — Extensible rule system with a centralized registry and dedicated rules engine.
-- **Structured Findings** — Report security issues with file locations, line numbers, and severity levels.
-- **Severity Classification** — Categorize findings from informational to critical.
-- **JSON Report Generation** — Generate structured reports containing scan metadata, severity summaries, and detailed findings.
+- **Severity Classification** — Classify findings as CRITICAL, HIGH, MEDIUM, or LOW.
+- **Structured Findings** — Display security issues with rule IDs, CWE identifiers, file locations, and line numbers.
+- **Configurable Rules** — Enable or disable individual security rules.
+- **Severity Filtering** — Filter findings according to a configurable minimum severity.
+- **Global TOML Configuration** — Customize scanner behavior, security rules, reporting, and output settings.
+- **JSON Reports** — Generate structured reports containing scan metadata, severity summaries, and detailed findings.
 - **Command-Line Interface** — Run security audits directly from your terminal.
 
-## Security Checks
+## Security Categories
 
-Mauditor currently focuses on two main categories:
+Mauditor currently includes 138 security rules organized into 14 categories.
 
-### Code Execution & Injection
-
-Identifies potentially dangerous operations, including:
-
-- Dynamic code execution (`eval`, `exec`, `compile`).
-- Unsafe subprocess and shell usage.
-- Operating system command execution.
-- Potential SQL injection patterns.
-- Dynamic imports.
-- Unsafe deserialization and YAML loading.
-
-### Hardcoded Credentials & Secrets
-
-Detects potentially exposed sensitive information, including:
-
-- Passwords and secret keys.
-- API keys and access tokens.
-- Client and refresh secrets.
-- Private keys.
-- Database credentials and connection strings.
+| Category | Description |
+|---|---|
+| Code Injection | Detects unsafe dynamic code execution, command execution, and imports. |
+| SQL Injection | Identifies potentially unsafe SQL and NoSQL query construction. |
+| Hardcoded Secrets & Credentials | Detects hardcoded passwords, API keys, tokens, and private credentials. |
+| Cryptography & Randomness | Identifies weak cryptographic algorithms, insecure randomness, and unsafe key management. |
+| Network Security | Detects insecure network protocols, TLS configurations, and potential SSRF vulnerabilities. |
+| Filesystem Security | Identifies path traversal, unsafe file operations, and insecure temporary file handling. |
+| Insecure Deserialization | Detects unsafe object deserialization and insecure data loading. |
+| Authentication & Authorization | Identifies weak authentication mechanisms and insecure session configurations. |
+| Web Security | Detects potential XSS, CSRF, open redirects, and insecure web configurations. |
+| Dangerous Functions | Identifies potentially unsafe operating system and subprocess operations. |
+| Configuration Security | Detects insecure application settings and exposed configuration values. |
+| Logging & Error Handling | Identifies sensitive information exposure through logs and error handling. |
+| Resource Management | Detects missing resource limits and potentially unsafe resource consumption. |
+| Python-Specific Security | Identifies potentially dangerous Python-specific operations and behaviors. |
 
 ## Requirements
 
@@ -54,13 +54,25 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/masteroid007/Mauditor.git
-cd MasterAuditor
+cd Mauditor
 ```
 
 Create and activate a virtual environment:
 
 ```bash
 python -m venv .venv
+```
+
+On Linux and macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+On Windows:
+
+```powershell
+.venv\Scripts\activate
 ```
 
 Install Mauditor:
@@ -95,11 +107,56 @@ Analyze a Python project:
 maudit ./my-project
 ```
 
+Run a scan without generating a JSON report:
+
+```bash
+maudit ./my-project --noreport
+```
+
+## Configuration
+
+Mauditor uses a global TOML configuration file shared across all scanned projects.
+
+The configuration file is created automatically when Mauditor is first executed.
+
+Example configuration:
+
+```toml
+[scanner]
+exclude = []
+
+[rules]
+disabled = []
+
+[severity]
+minimum = "LOW"
+
+[report]
+enabled = true
+output = "reports/report.json"
+
+[output]
+colors = true
+show_summary = true
+```
+
+### Configuration Options
+
+| Section | Option | Description |
+|---|---|---|
+| `scanner` | `exclude` | Directories and files excluded from scanning. |
+| `rules` | `disabled` | Security rule IDs excluded from execution or reporting, according to the implementation. |
+| `severity` | `minimum` | Minimum severity displayed in scan results. |
+| `report` | `enabled` | Enables or disables JSON report generation. |
+| `report` | `output` | Specifies the JSON report output path. |
+| `output` | `colors` | Enables or disables colored terminal output. |
+| `output` | `show_summary` | Controls whether the scan summary is displayed. |
+
 ## JSON Reports
 
-Mauditor automatically generates a JSON report after each scan.
+Mauditor can automatically generate a JSON report after each scan.
 
-Reports are saved in:
+By default, reports are saved in:
 
 ```text
 reports/
@@ -122,7 +179,7 @@ Mauditor follows a modular architecture built around five main components:
 - **Auditor** — Coordinates the scanning, analysis, and rule evaluation workflow.
 - **Report** — Generates structured JSON reports from scan results.
 
-This separation of responsibilities makes the project easier to extend and maintain.
+Security rules are organized into dedicated modules, making it easier to maintain existing checks and introduce new ones.
 
 ## Contributing
 
@@ -134,7 +191,9 @@ If you want to contribute, feel free to fork the repository and submit a pull re
 
 Mauditor is a static analysis tool intended to help identify potential security issues in Python projects.
 
-Its findings should be reviewed by developers and security professionals. It does not guarantee the detection of every vulnerability.
+Static analysis has inherent limitations. Mauditor may produce false positives and false negatives, and its findings should be reviewed by developers and security professionals.
+
+It does not guarantee the detection of every vulnerability and should not be considered a replacement for comprehensive security testing.
 
 ## License
 
