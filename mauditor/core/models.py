@@ -16,8 +16,8 @@ class Finding:
     file_path: Path
     line: int
     severity: Severity
-    cwe_id: str = "N/A"
-    category: str = "General"
+    cwe_id: str 
+    category: str 
 
 @dataclass
 class ScanResult:
