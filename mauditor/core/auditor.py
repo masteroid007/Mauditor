@@ -28,3 +28,7 @@ class Auditor:
             findings.extend(self.rules_engine.run(data_analysis))
 
         return findings
+
+
+def analyze_directory(target: Path) -> dict[str, DataAnalysis]:
+    return Auditor().analyze_directory(target)

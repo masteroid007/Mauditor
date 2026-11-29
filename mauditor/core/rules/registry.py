@@ -43,71 +43,21 @@ class Registry:
 
     @classmethod
     def default(cls) -> "Registry":
-        from .rules import (
-            EvalRule,
-            ExecRule,
-            CompileRule,
-            OsSystemRule,
-            CommandInjectionRule,
-            SqlInjectionRule,
-            DynamicImportRule,
-            PickleRule,
-            UnsafeYamlLoadRule,
-            HardcodedPasswordRule,
-            HardcodedSecretRule,
-            HardcodedTokenRule,
-            HardcodedApiKeyRule,
-            HardcodedSecretKeyRule,
-            HardcodedAccessTokenRule,
-            HardcodedRefreshTokenRule,
-            HardcodedClientSecretRule,
-            HardcodedPrivateKeyRule,
-            HardcodedDatabaseCredentialsRule,
-            HardcodedConnectionStringRule,
-            WeakHashAlgorithmRule,
-            InsecureRandomRule,
-            WeakPasswordHashRule,
-            InsecureTLSRule,
-            InsecureHTTPRule,
-            SSRFRule,
-            PathTraversalRule,
-            InsecureTempFileRule,
-        )
-
-        rule_classes = (
-            EvalRule,
-            ExecRule,
-            CompileRule,
-            OsSystemRule,
-            CommandInjectionRule,
-            SqlInjectionRule,
-            DynamicImportRule,
-            PickleRule,
-            UnsafeYamlLoadRule,
-            HardcodedPasswordRule,
-            HardcodedSecretRule,
-            HardcodedTokenRule,
-            HardcodedApiKeyRule,
-            HardcodedSecretKeyRule,
-            HardcodedAccessTokenRule,
-            HardcodedRefreshTokenRule,
-            HardcodedClientSecretRule,
-            HardcodedPrivateKeyRule,
-            HardcodedDatabaseCredentialsRule,
-            HardcodedConnectionStringRule,
-            WeakHashAlgorithmRule,
-            InsecureRandomRule,
-            WeakPasswordHashRule,
-            InsecureTLSRule,
-            InsecureHTTPRule,
-            SSRFRule,
-            PathTraversalRule,
-            InsecureTempFileRule,
-        )
+        from . import rules as rules_module
 
         registry = cls()
-        for rule_class in rule_classes:
+        rule_classes = set()
+
+        for name in dir(rules_module):
+            attr = getattr(rules_module, name)
+            if isinstance(attr, type) and issubclass(attr, BaseRule) and attr is not BaseRule:
+                rule_classes.add(attr)
+
+        # Sort by rule_id for consistent order
+        sorted_rules = sorted(rule_classes, key=lambda r: r().rule_id)
+        for rule_class in sorted_rules:
             instance = rule_class()
-            registry.register(instance.rule_id, rule_class)
+            if instance.rule_id not in registry.rules:
+                registry.register(instance.rule_id, rule_class)
 
         return registry
