@@ -53,7 +53,6 @@ class Registry:
             if isinstance(attr, type) and issubclass(attr, BaseRule) and attr is not BaseRule:
                 rule_classes.add(attr)
 
-        # Sort by rule_id for consistent order
         sorted_rules = sorted(rule_classes, key=lambda r: r().rule_id)
         for rule_class in sorted_rules:
             instance = rule_class()
