@@ -122,9 +122,6 @@ The configuration file is created automatically when Mauditor is first executed.
 Example configuration:
 
 ```toml
-[scanner]
-exclude = []
-
 [rules]
 disabled = []
 
@@ -144,7 +141,6 @@ show_summary = true
 
 | Section | Option | Description |
 |---|---|---|
-| `scanner` | `exclude` | Directories and files excluded from scanning. |
 | `rules` | `disabled` | Security rule IDs excluded from execution or reporting, according to the implementation. |
 | `severity` | `minimum` | Minimum severity displayed in scan results. |
 | `report` | `enabled` | Enables or disables JSON report generation. |
