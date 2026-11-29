@@ -143,7 +143,7 @@ class UnsafeJsonObjectConversionRule(BaseRule):
         super().__init__(
             "SEC089",
             "Unsafe JSON-to-object conversion pattern detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-502",
             category="Insecure Deserialization",
         )

@@ -17,7 +17,7 @@ class SqlInjectionRule(BaseRule):
     def __init__(self):
         super().__init__(
             "SEC006", "Potential SQL injection: query may be built without parameterization.",
-            Severity.HIGH,
+            Severity.CRITICAL,
             cwe_id="CWE-89",
             category="SQL Injection",
         )
@@ -137,7 +137,7 @@ class DynamicTableColumnRule(BaseRule):
         super().__init__(
             "SEC043",
             "Unsafe dynamic table or column names in SQL query detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-89",
             category="SQL Injection",
         )
@@ -225,7 +225,7 @@ class UnsafeDbQueryUntrustedInputRule(BaseRule):
         super().__init__(
             "SEC047",
             "Unsafe database query using untrusted input detected.",
-            Severity.HIGH,
+            Severity.CRITICAL,
             cwe_id="CWE-89",
             category="SQL Injection",
         )

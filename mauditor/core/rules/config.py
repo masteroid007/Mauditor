@@ -16,7 +16,7 @@ class DebugModeEnabledRule(BaseRule):
         super().__init__(
             "SEC119",
             "Debug mode enabled in production-like configuration detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-489",
             category="Configuration Security",
         )
@@ -88,7 +88,7 @@ class InsecureDefaultConfigRule(BaseRule):
         super().__init__(
             "SEC122",
             "Insecure default configuration values detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-1188",
             category="Configuration Security",
         )

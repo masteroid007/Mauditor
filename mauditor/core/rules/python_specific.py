@@ -16,7 +16,7 @@ class UnsafeBuiltinsUsageRule(BaseRule):
         super().__init__(
             "SEC134",
             "Unsafe use of __builtins__ detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-94",
             category="Python-Specific Security",
         )
@@ -39,7 +39,7 @@ class SysPathManipulationRule(BaseRule):
         super().__init__(
             "SEC135",
             "Modification of sys.path using untrusted or relative input detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-426",
             category="Python-Specific Security",
         )
@@ -62,7 +62,7 @@ class SysModulesManipulationRule(BaseRule):
         super().__init__(
             "SEC136",
             "Unsafe sys.modules manipulation detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-94",
             category="Python-Specific Security",
         )
@@ -85,7 +85,7 @@ class DangerousInspectUsageRule(BaseRule):
         super().__init__(
             "SEC137",
             "Dangerous use of inspect for dynamic execution detected.",
-            Severity.HIGH,
+            Severity.LOW,
             cwe_id="CWE-94",
             category="Python-Specific Security",
         )
@@ -106,7 +106,7 @@ class UnsafeRunpyUsageRule(BaseRule):
         super().__init__(
             "SEC138",
             "Unsafe use of Python's runpy module detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-94",
             category="Python-Specific Security",
         )

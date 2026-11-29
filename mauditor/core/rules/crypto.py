@@ -88,7 +88,7 @@ class Md5UsageRule(BaseRule):
         super().__init__(
             "SEC057",
             "Use of MD5 for security-sensitive hashing detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-328",
             category="Cryptography & Randomness",
         )
@@ -167,7 +167,7 @@ class InsecurePaddingRule(BaseRule):
         super().__init__(
             "SEC061",
             "Use of insecure cryptographic padding detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-780",
             category="Cryptography & Randomness",
         )

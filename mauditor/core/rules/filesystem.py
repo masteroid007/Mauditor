@@ -192,7 +192,7 @@ class UnsafeFileDeletionRule(BaseRule):
         super().__init__(
             "SEC083",
             "Unsafe file deletion based on user input detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-73",
             category="Filesystem Security",
         )
@@ -214,7 +214,7 @@ class InsecureFileOpeningRule(BaseRule):
         super().__init__(
             "SEC084",
             "Insecure file opening pattern detected.",
-            Severity.MEDIUM,
+            Severity.LOW,
             cwe_id="CWE-377",
             category="Filesystem Security",
         )

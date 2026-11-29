@@ -19,7 +19,7 @@ class OrdinaryPasswordComparisonRule(BaseRule):
         super().__init__(
             "SEC091",
             "Password comparison using ordinary equality detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-208",
             category="Authentication and Authorization",
         )
@@ -41,7 +41,7 @@ class MissingPasswordHashingRule(BaseRule):
         super().__init__(
             "SEC092",
             "Missing password hashing before assignment or storage detected.",
-            Severity.HIGH,
+            Severity.CRITICAL,
             cwe_id="CWE-256",
             category="Authentication and Authorization",
         )
@@ -85,7 +85,7 @@ class HardcodedAuthCredentialsRule(BaseRule):
         super().__init__(
             "SEC094",
             "Hardcoded authentication credentials detected.",
-            Severity.HIGH,
+            Severity.CRITICAL,
             cwe_id="CWE-798",
             category="Authentication and Authorization",
         )

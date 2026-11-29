@@ -197,7 +197,7 @@ class InsecureFtpRule(BaseRule):
         super().__init__(
             "SEC072",
             "Insecure FTP connection detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-319",
             category="Network Security",
         )
@@ -216,7 +216,7 @@ class TelnetUsageRule(BaseRule):
         super().__init__(
             "SEC073",
             "Telnet connection detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-319",
             category="Network Security",
         )

@@ -78,7 +78,7 @@ class UnsafeRecursiveProcessingRule(BaseRule):
         super().__init__(
             "SEC132",
             "Unsafe recursive processing of untrusted data detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-674",
             category="Resource Management",
         )

@@ -170,7 +170,7 @@ class MissingSecurityHeadersRule(BaseRule):
         super().__init__(
             "SEC108",
             "Missing HTTP security headers detected.",
-            Severity.MEDIUM,
+            Severity.LOW,
             cwe_id="CWE-693",
             category="Web Security",
         )

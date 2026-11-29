@@ -41,7 +41,7 @@ class ExecRule(BaseRule):
 
 class CompileRule(BaseRule):
     def __init__(self):
-        super().__init__("SEC003", "Use of the compile() function detected.", Severity.HIGH, cwe_id="CWE-94", category="Code Injection")
+        super().__init__("SEC003", "Use of the compile() function detected.", Severity.MEDIUM, cwe_id="CWE-94", category="Code Injection")
 
     def check(self, data_analysis: DataAnalysis) -> list[Finding]:
         return [
@@ -94,7 +94,7 @@ SubprocessShellRule = CommandInjectionRule
 
 class DynamicImportRule(BaseRule):
     def __init__(self):
-        super().__init__("SEC007", "Use of dynamic __import__() detected.", Severity.HIGH, cwe_id="CWE-470", category="Code Injection")
+        super().__init__("SEC007", "Use of dynamic __import__() detected.", Severity.MEDIUM, cwe_id="CWE-470", category="Code Injection")
 
     def check(self, data_analysis: DataAnalysis) -> list[Finding]:
         return [
@@ -109,7 +109,7 @@ class UnsafeEvalInputRule(BaseRule):
         super().__init__(
             "SEC029",
             "Unsafe eval() usage with untrusted or dynamic input detected.",
-            Severity.HIGH,
+            Severity.CRITICAL,
             cwe_id="CWE-95",
             category="Code Injection",
         )
@@ -129,7 +129,7 @@ class UnsafeExecInputRule(BaseRule):
         super().__init__(
             "SEC030",
             "Unsafe exec() usage with untrusted or dynamic input detected.",
-            Severity.HIGH,
+            Severity.CRITICAL,
             cwe_id="CWE-94",
             category="Code Injection",
         )
@@ -190,7 +190,7 @@ class DynamicGetattrExecutionRule(BaseRule):
         super().__init__(
             "SEC033",
             "Dynamic function execution through getattr() detected.",
-            Severity.MEDIUM,
+            Severity.LOW,
             cwe_id="CWE-470",
             category="Code Injection",
         )
@@ -212,7 +212,7 @@ class UnsafeImportUsageRule(BaseRule):
         super().__init__(
             "SEC034",
             "Unsafe __import__() with dynamic module name detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-470",
             category="Code Injection",
         )
@@ -232,7 +232,7 @@ class DynamicModuleLoadingRule(BaseRule):
         super().__init__(
             "SEC035",
             "Dynamic module loading from untrusted input detected.",
-            Severity.HIGH,
+            Severity.MEDIUM,
             cwe_id="CWE-470",
             category="Code Injection",
         )

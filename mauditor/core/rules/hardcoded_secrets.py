@@ -100,7 +100,7 @@ class HardcodedClientSecretRule(BaseRule):
 
 class HardcodedPrivateKeyRule(BaseRule):
     def __init__(self):
-        super().__init__("SEC018", "Hardcoded private key detected.", Severity.HIGH, cwe_id="CWE-321", category="Hardcoded Secrets & Credentials")
+        super().__init__("SEC018", "Hardcoded private key detected.", Severity.CRITICAL, cwe_id="CWE-321", category="Hardcoded Secrets & Credentials")
 
     def check(self, data_analysis: DataAnalysis) -> list[Finding]:
         return _hardcoded_findings(
@@ -111,7 +111,7 @@ class HardcodedPrivateKeyRule(BaseRule):
 
 class HardcodedDatabaseCredentialsRule(BaseRule):
     def __init__(self):
-        super().__init__("SEC019", "Hardcoded database credentials detected.", Severity.HIGH, cwe_id="CWE-798", category="Hardcoded Secrets & Credentials")
+        super().__init__("SEC019", "Hardcoded database credentials detected.", Severity.CRITICAL, cwe_id="CWE-798", category="Hardcoded Secrets & Credentials")
 
     def check(self, data_analysis: DataAnalysis) -> list[Finding]:
         return _hardcoded_findings(
