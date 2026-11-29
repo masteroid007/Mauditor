@@ -10,7 +10,7 @@ DEFAULT_CONFIG = """\
 disabled = []
 
 [severity]
-minimum = "ALL"
+minimum = "LOW"
 
 [report]
 enabled = true
