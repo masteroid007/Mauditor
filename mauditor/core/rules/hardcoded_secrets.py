@@ -15,12 +15,23 @@ from .base import (
 
 class HardcodedPasswordRule(BaseRule):
     def __init__(self):
-        super().__init__("SEC010", "Hardcoded password detected.", Severity.HIGH, cwe_id="CWE-259", category="Hardcoded Secrets & Credentials")
+        super().__init__(
+            "SEC010",
+            "Hardcoded password detected.",
+            Severity.HIGH,
+            cwe_id="CWE-259",
+            category="Hardcoded Secrets & Credentials",
+        )
 
     def check(self, data_analysis: DataAnalysis) -> list[Finding]:
         return _hardcoded_findings(
-            data_analysis, self.rule_id, self.description, self.severity,
+            data_analysis,
+            self.rule_id,
+            self.description,
+            self.severity,
             {"password", "passwd", "pwd"},
+            cwe_id=self.cwe_id,
+            category=self.category,
         )
 
 
