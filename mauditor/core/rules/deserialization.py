@@ -105,16 +105,39 @@ class UnsafeYamlDeserializationRule(BaseRule):
 
     def check(self, data_analysis: DataAnalysis) -> list[Finding]:
         findings = []
-        unsafe_loaders = {"yaml.Loader", "yaml.FullLoader", "yaml.UnsafeLoader", "Loader", "FullLoader", "UnsafeLoader"}
+
+        unsafe_loaders = {
+            "Loader",
+            "yaml.Loader",
+            "FullLoader",
+            "yaml.FullLoader",
+            "UnsafeLoader",
+            "yaml.UnsafeLoader",
+        }
+
         for call in getattr(data_analysis, "info_calls", []) or []:
-            name = _resolved_call_name(call, data_analysis)
-            if name == "yaml.unsafe_load" or _call_name(call) == "unsafe_load":
+            if _call_name(call) not in {
+                "load",
+                "yaml.load",
+                "unsafe_load",
+                "yaml.unsafe_load",
+            }:
+                continue
+
+            if _call_name(call) in {"unsafe_load", "yaml.unsafe_load"}:
                 findings.append(_make_finding(self, data_analysis, call))
-            elif name == "yaml.load" or _call_name(call) == "load":
-                keywords = _call_keywords(call)
-                loader = keywords.get("Loader")
-                if loader in unsafe_loaders or any(u in str(loader) for u in ("UnsafeLoader", "FullLoader", "Loader")):
-                    findings.append(_make_finding(self, data_analysis, call))
+                continue
+
+            keywords = {}
+
+            for keyword in call.get("keywords", []):
+                keywords.update(keyword)
+
+            loader = keywords.get("Loader")
+
+            if loader is None or str(loader) in unsafe_loaders:
+                findings.append(_make_finding(self, data_analysis, call))
+
         return findings
 
 
