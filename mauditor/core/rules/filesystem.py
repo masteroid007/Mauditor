@@ -97,12 +97,20 @@ class UnsafeFilePermissionsRule(BaseRule):
 
     def check(self, data_analysis: DataAnalysis) -> list[Finding]:
         findings = []
-        unsafe_modes = {"0o777", "0o666", "777", "666", "stat.S_IWOTH", "stat.S_IROTH"}
+        unsafe_modes = {
+            "0o777", "0o666",
+            "777", "666",
+            "511", "438",
+            "stat.S_IWOTH", "stat.S_IROTH",
+        }
+
         for call in getattr(data_analysis, "info_calls", []) or []:
             if _call_name(call) in {"chmod", "umask", "os.chmod", "os.umask"}:
-                args = [str(a) for a in call.get("args", [])]
-                if any(m in args for m in unsafe_modes) or any(mode in " ".join(args) for mode in ("0o777", "0o666")):
+                args = [str(arg) for arg in call.get("args", [])]
+
+                if any(arg in unsafe_modes for arg in args):
                     findings.append(_make_finding(self, data_analysis, call))
+
         return findings
 
 
