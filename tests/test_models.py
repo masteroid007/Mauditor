@@ -15,6 +15,8 @@ def test_severity():
 def test_finding():
     finding = Finding(
         rule_id="MAU001",
+        cwe_id="CWE-123",
+        category="Code Injection",
         message="Potentially unsafe call",
         file_path=Path("example.py"),
         line=12,
@@ -31,6 +33,8 @@ def test_finding():
 def test_finding_is_immutable():
     finding = Finding(
         rule_id="MAU002",
+        cwe_id="CWE-123",
+        category="Code Injection",
         message="Test finding",
         file_path=Path("test.py"),
         line=1,
@@ -56,6 +60,8 @@ def test_scan_result_defaults():
 def test_scan_result_stores_findings():
     finding = Finding(
         rule_id="MAU003",
+        cwe_id="CWE-123",
+        category="Code Injection",
         message="Example",
         file_path=Path("main.py"),
         line=4,
@@ -79,6 +85,8 @@ def test_scan_results_have_independent_lists():
     first.findings.append(
         Finding(
             rule_id="MAU004",
+            cwe_id="CWE-123",
+            category="Code Injection",
             message="Only in first result",
             file_path=Path("first.py"),
             line=2,

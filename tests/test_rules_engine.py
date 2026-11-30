@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import pytest
@@ -24,6 +23,8 @@ class DummyRule(BaseRule):
         return [
             Finding(
                 rule_id=self.rule_id,
+                cwe_id="CWE-0",
+                category="Testing",
                 message="Dummy finding",
                 file_path=data_analysis.file_path,
                 line=1,
@@ -44,6 +45,8 @@ class AnotherDummyRule(BaseRule):
         return [
             Finding(
                 rule_id=self.rule_id,
+                cwe_id="CWE-0",
+                category="Testing",
                 message="Another dummy finding",
                 file_path=data_analysis.file_path,
                 line=2,
@@ -73,6 +76,8 @@ def test_run_single_rule(registry, data_analysis):
     assert findings[0].rule_id == "TEST001"
     assert findings[0].message == "Dummy finding"
     assert findings[0].severity == Severity.LOW
+    assert findings[0].cwe_id == "CWE-0"
+    assert findings[0].category == "Testing"
 
 
 def test_run_multiple_rules(registry, data_analysis):
