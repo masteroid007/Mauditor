@@ -69,14 +69,15 @@ class SysModulesManipulationRule(BaseRule):
 
     def check(self, data_analysis: DataAnalysis) -> list[Finding]:
         findings = []
-        for var in getattr(data_analysis, "info_variables", []) or []:
-            name = str(var.get("name", ""))
-            if "sys.modules" in name:
-                findings.append(Finding(self.rule_id, self.description, data_analysis.file_path, var["line"], self.severity, self.cwe_id, self.category))
+
         for call in getattr(data_analysis, "info_calls", []) or []:
             name = str(call.get("name", ""))
-            if "sys.modules" in name and ("pop" in name or "clear" in name):
+
+            if "sys.modules" in name and (
+                "pop" in name or "clear" in name
+            ):
                 findings.append(_make_finding(self, data_analysis, call))
+
         return findings
 
 
