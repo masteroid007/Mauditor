@@ -17,7 +17,7 @@ Built around Python's Abstract Syntax Trees (AST), Mauditor provides an extensib
 - **Modular Architecture** — Extensible rule system with a centralized registry and dedicated rules engine.
 - **Severity Classification** — Classify findings as CRITICAL, HIGH, MEDIUM, or LOW.
 - **Structured Findings** — Display security issues with rule IDs, CWE identifiers, file locations, and line numbers.
-- **Configurable Rules** — Enable or disable individual security rules.
+- **Configurable Rules** — Enable or disable individual security rules directly from the command line.
 - **Severity Filtering** — Filter findings according to a configurable minimum severity.
 - **Global TOML Configuration** — Customize scanner behavior, security rules, reporting, and output settings.
 - **JSON Reports** — Generate structured reports containing scan metadata, severity summaries, and detailed findings.
@@ -101,6 +101,22 @@ Display all available security rules:
 maudit --rules
 ```
 
+Disable a specific security rule:
+
+```bash
+maudit --rules --disable SEC006
+```
+
+Disable multiple security rules:
+
+```bash
+maudit --rules --disable SEC006 SEC010 SEC024
+```
+
+Disabled rules are saved permanently in the global TOML configuration file and remain disabled in subsequent scans.
+
+Rule IDs are validated against the registered security rules. Invalid IDs produce an error.
+
 Analyze a Python project:
 
 ```bash
@@ -123,7 +139,7 @@ Example configuration:
 
 ```toml
 [rules]
-disabled = []
+disabled = ["SEC006", "SEC010"]
 
 [severity]
 minimum = "LOW"
@@ -141,12 +157,42 @@ show_summary = true
 
 | Section | Option | Description |
 |---|---|---|
-| `rules` | `disabled` | Security rule IDs excluded from execution or reporting, according to the implementation. |
+| `rules` | `disabled` | Security rule IDs excluded from scan results. |
 | `severity` | `minimum` | Minimum severity displayed in scan results. |
 | `report` | `enabled` | Enables or disables JSON report generation. |
 | `report` | `output` | Specifies the JSON report output path. |
 | `output` | `colors` | Enables or disables colored terminal output. |
 | `output` | `show_summary` | Controls whether the scan summary is displayed. |
+
+### Managing Security Rules
+
+Security rules can be disabled directly through the command line:
+
+```bash
+maudit --rules --disable SEC006
+```
+
+Multiple rules can be disabled in a single command:
+
+```bash
+maudit --rules --disable SEC006 SEC010 SEC024
+```
+
+Security rules can also be enabled directly through the command line:
+
+```bash
+maudit --rules --enable SEC006
+```
+
+Multiple rules can also be enabled in a single command:
+
+```bash
+maudit --rules --enable SEC006 SEC010 SEC024
+```
+
+The `--disable` and `--enable` options must be used together with `--rules`.
+
+Disabled rules are stored in the `rules.disabled` configuration option. Existing disabled rules are preserved when new rules are added to the list.
 
 ## JSON Reports
 
