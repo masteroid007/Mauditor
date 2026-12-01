@@ -12,7 +12,8 @@ license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
     "python-colored-print>=1.1.0",
-    "platformdirs>=4.14.8"
+    "platformdirs>=4.14.8",
+    "tomli-w>=1.0",
 ]
 
 [project.optional-dependencies]

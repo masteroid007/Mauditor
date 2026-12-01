@@ -13,6 +13,7 @@ from mauditor.core.auditor import Auditor
 from mauditor.core.models import Finding, Severity
 from mauditor.core.report import Report
 from mauditor.core.rules.registry import Registry
+from mauditor.config.writer import disable_rules
 
 
 SEVERITY_ORDER = {
@@ -64,6 +65,13 @@ def create_parser() -> argparse.ArgumentParser:
         "--rules",
         action="store_true",
         help="Show available security rules.",
+    )
+    
+    parser.add_argument(
+        "--disable",
+        nargs="+",
+        metavar="RULE_ID",
+        help="Disable one or more security rules.",
     )
 
     parser.add_argument(
@@ -311,6 +319,21 @@ def main() -> int:
     parser = create_parser()
     args = parser.parse_args()
     config = get_config()
+    
+    if args.disable:
+        try:
+            newly_disabled = disable_rules(args.disable)
+        except ValueError as error:
+            parser.error(str(error))
+
+        if newly_disabled:
+            print(
+                f"Successfully disabled: {', '.join(newly_disabled)}"
+            )
+        else:
+            print("All specified rules were already disabled.")
+
+        return 0
 
     if args.rules:
         print_rules()
