@@ -47,14 +47,6 @@ def create_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
-        "target",
-        type=Path,
-        metavar="TARGET",
-        nargs="?",
-        help="Path to the Python project to analyze.",
-    )
-
-    parser.add_argument(
         "--version",
         action="version",
         version=f"%(prog)s {__version__}",
@@ -319,6 +311,11 @@ def main() -> int:
     parser = create_parser()
     args = parser.parse_args()
     config = get_config()
+    
+    if args.disable and not args.rules:
+        parser.error(
+            "--disable can only be used together with --rules."
+        )
     
     if args.disable:
         try:
