@@ -13,7 +13,7 @@ from mauditor.core.auditor import Auditor
 from mauditor.core.models import Finding, Severity
 from mauditor.core.report import Report
 from mauditor.core.rules.registry import Registry
-from mauditor.config.writer import disable_rules
+from mauditor.config.writer import disable_rules, enable_rules
 
 
 SEVERITY_ORDER = {
@@ -65,7 +65,14 @@ def create_parser() -> argparse.ArgumentParser:
         metavar="RULE_ID",
         help="Disable one or more security rules.",
     )
-
+    
+    parser.add_argument(
+        "--enable",
+        nargs="+",
+        metavar="RULE_ID",
+        help="Enable one or more security rules.",
+    )
+    
     parser.add_argument(
         "--noreport",
         action="store_true",
@@ -329,6 +336,26 @@ def main() -> int:
             )
         else:
             print("All specified rules were already disabled.")
+
+        return 0
+
+    if args.enable and not args.rules:
+        parser.error(
+            "--enable can only be used together with --rules."
+        )
+    
+    if args.enable:
+        try:
+            newly_enabled = enable_rules(args.enable)
+        except ValueError as error:
+            parser.error(str(error))
+
+        if newly_enabled:
+            print(
+                f"Successfully enabled: {', '.join(newly_enabled)}"
+            )
+        else:
+            print("All specified rules were already enabled.")
 
         return 0
 

@@ -46,3 +46,44 @@ def disable_rules(rule_ids: list[str]) -> list[str]:
     )
 
     return newly_disabled
+
+def enable_rules(rule_ids: list[str]) -> list[str]:
+    registry = Registry.default().get_all_rules()
+
+    normalized_ids = list(dict.fromkeys(
+        rule_id.upper() for rule_id in rule_ids
+    ))
+
+    invalid_ids = [
+        rule_id
+        for rule_id in normalized_ids
+        if rule_id not in registry
+    ]
+
+    if invalid_ids:
+        raise ValueError(
+            f"Unknown rule ID(s): {', '.join(invalid_ids)}"
+        )
+
+    config = get_config()
+
+    disabled = config.get("rules", {}).get("disabled", [])
+
+    newly_enabled = [
+        rule_id
+        for rule_id in normalized_ids
+        if rule_id in disabled
+    ]
+
+    config["rules"]["disabled"] = [
+        rule_id for rule_id in disabled if rule_id not in normalized_ids
+    ]
+
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+
+    CONFIG_PATH.write_text(
+        tomli_w.dumps(config),
+        encoding="utf-8",
+    )
+
+    return newly_enabled
