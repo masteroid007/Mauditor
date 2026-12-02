@@ -330,7 +330,9 @@ def main() -> int:
         except ValueError as error:
             parser.error(str(error))
 
-        if newly_disabled:
+        if "all" in [rule.lower() for rule in args.disable]:
+            print("All rules were successfully disabled.")
+        elif newly_disabled:
             print(
                 f"Successfully disabled: {', '.join(newly_disabled)}"
             )
@@ -350,7 +352,9 @@ def main() -> int:
         except ValueError as error:
             parser.error(str(error))
 
-        if newly_enabled:
+        if "all" in [rule.lower() for rule in args.enable]:
+            print("All rules were successfully enabled.")
+        elif newly_enabled:
             print(
                 f"Successfully enabled: {', '.join(newly_enabled)}"
             )
