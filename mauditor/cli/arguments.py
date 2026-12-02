@@ -323,6 +323,9 @@ def main() -> int:
         parser.error(
             "--disable can only be used together with --rules."
         )
+        
+    if args.disable and args.enable:
+        parser.error("--disable and --enable cannot be used together.")
     
     if args.disable:
         try:
