@@ -6,12 +6,29 @@ from mauditor.config.loader import CONFIG_DIR, CONFIG_PATH
 from mauditor.core.rules.registry import Registry
 
 
+def _save_config(config: dict) -> None:
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+
+    CONFIG_PATH.write_text(
+        tomli_w.dumps(config),
+        encoding="utf-8",
+    )
+
+
 def disable_rules(rule_ids: list[str]) -> list[str]:
     registry = Registry.default().get_all_rules()
 
     normalized_ids = list(dict.fromkeys(
         rule_id.upper() for rule_id in rule_ids
     ))
+
+    if "ALL" in normalized_ids:
+        if len(normalized_ids) != 1:
+            raise ValueError(
+                "'ALL' cannot be combined with individual rule IDs."
+            )
+
+        normalized_ids = list(registry.keys())
 
     invalid_ids = [
         rule_id
@@ -25,7 +42,6 @@ def disable_rules(rule_ids: list[str]) -> list[str]:
         )
 
     config = get_config()
-
     disabled = config.get("rules", {}).get("disabled", [])
 
     newly_disabled = [
@@ -38,14 +54,10 @@ def disable_rules(rule_ids: list[str]) -> list[str]:
         dict.fromkeys([*disabled, *normalized_ids])
     )
 
-    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-
-    CONFIG_PATH.write_text(
-        tomli_w.dumps(config),
-        encoding="utf-8",
-    )
+    _save_config(config)
 
     return newly_disabled
+
 
 def enable_rules(rule_ids: list[str]) -> list[str]:
     registry = Registry.default().get_all_rules()
@@ -53,6 +65,14 @@ def enable_rules(rule_ids: list[str]) -> list[str]:
     normalized_ids = list(dict.fromkeys(
         rule_id.upper() for rule_id in rule_ids
     ))
+
+    if "ALL" in normalized_ids:
+        if len(normalized_ids) != 1:
+            raise ValueError(
+                "'ALL' cannot be combined with individual rule IDs."
+            )
+
+        normalized_ids = list(registry.keys())
 
     invalid_ids = [
         rule_id
@@ -66,7 +86,6 @@ def enable_rules(rule_ids: list[str]) -> list[str]:
         )
 
     config = get_config()
-
     disabled = config.get("rules", {}).get("disabled", [])
 
     newly_enabled = [
@@ -76,14 +95,11 @@ def enable_rules(rule_ids: list[str]) -> list[str]:
     ]
 
     config["rules"]["disabled"] = [
-        rule_id for rule_id in disabled if rule_id not in normalized_ids
+        rule_id
+        for rule_id in disabled
+        if rule_id not in normalized_ids
     ]
 
-    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-
-    CONFIG_PATH.write_text(
-        tomli_w.dumps(config),
-        encoding="utf-8",
-    )
+    _save_config(config)
 
     return newly_enabled
