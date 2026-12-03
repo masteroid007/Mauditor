@@ -13,7 +13,7 @@ from mauditor.core.auditor import Auditor
 from mauditor.core.models import Finding, Severity
 from mauditor.core.report import Report
 from mauditor.core.rules.registry import Registry
-from mauditor.config.writer import disable_rules, enable_rules
+from mauditor.config.writer import disable_rules, enable_rules, set_severity
 
 
 SEVERITY_ORDER = {
@@ -71,6 +71,12 @@ def create_parser() -> argparse.ArgumentParser:
         nargs="+",
         metavar="RULE_ID",
         help="Enable one or more security rules.",
+    )
+    
+    parser.add_argument(
+        "--severity",
+        metavar="SEVERITY",
+        help="Set a severity filter.",
     )
     
     parser.add_argument(
@@ -318,6 +324,15 @@ def main() -> int:
     parser = create_parser()
     args = parser.parse_args()
     config = get_config()
+    
+    if args.severity:
+        try:
+            set_severity(args.severity)
+        except ValueError as error:
+            parser.error(str(error))
+        
+        print(f"Severity filter set to: {args.severity.upper()}")
+        return 0
     
     if args.disable and not args.rules:
         parser.error(
