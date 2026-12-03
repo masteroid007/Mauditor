@@ -103,3 +103,13 @@ def enable_rules(rule_ids: list[str]) -> list[str]:
     _save_config(config)
 
     return newly_enabled
+
+def set_severity(severity: str) -> None:
+    severity = severity.lower()
+    if severity not in ["low", "medium", "high", "critical"]:
+        raise ValueError("Severity must be one of: low, medium, high, critical.")
+
+    config = get_config()
+    config["rules"]["severity"] = severity
+
+    _save_config(config)
