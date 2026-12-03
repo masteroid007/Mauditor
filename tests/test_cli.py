@@ -102,3 +102,15 @@ def test_disable_without_rules(monkeypatch):
         main()
 
     assert error.value.code == 2
+
+def test_enable_without_rules(monkeypatch):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["mauditor", "--enable", "SEC001"],
+    )
+
+    with pytest.raises(SystemExit) as error:
+        main()
+
+    assert error.value.code == 2
