@@ -13,7 +13,7 @@ from mauditor.core.auditor import Auditor
 from mauditor.core.models import Finding, Severity
 from mauditor.core.report import Report
 from mauditor.core.rules.registry import Registry
-from mauditor.config.writer import disable_rules, enable_rules, set_severity
+from mauditor.config.writer import disable_rules, enable_rules, set_report, set_severity
 
 
 SEVERITY_ORDER = {
@@ -324,6 +324,16 @@ def main() -> int:
     parser = create_parser()
     args = parser.parse_args()
     config = get_config()
+    
+    if args.report:
+        try:
+            set_report(args.report)
+        except ValueError as error:
+            parser.error(str(error))
+        
+        status = "enabled" if args.report.lower() == "true" else "disabled"
+        print(f"Report generation has been {status}.")
+        return 0
     
     if args.severity:
         try:
