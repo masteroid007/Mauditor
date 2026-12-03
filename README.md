@@ -18,7 +18,7 @@ Built around Python's Abstract Syntax Trees (AST), Mauditor provides an extensib
 - **Severity Classification** — Classify findings as CRITICAL, HIGH, MEDIUM, or LOW.
 - **Structured Findings** — Display security issues with rule IDs, CWE identifiers, file locations, and line numbers.
 - **Configurable Rules** — Enable or disable individual rules or all security rules directly from the command line.
-- **Severity Filtering** — Filter findings according to a configurable minimum severity.
+- **Severity Filtering** — Configure a minimum severity threshold to filter scan results.
 - **Global TOML Configuration** — Customize scanner behavior, security rules, reporting, and output settings.
 - **JSON Reports** — Generate structured reports containing scan metadata, severity summaries, and detailed findings.
 - **Command-Line Interface** — Run security audits directly from your terminal.
@@ -147,6 +147,45 @@ Rule IDs are validated against the registered security rules. Invalid IDs produc
 
 Changes are saved persistently in the global TOML configuration file and apply to subsequent scans. Enabling all rules removes registered rule IDs from the disabled list.
 
+### Severity Filtering
+
+Mauditor allows you to configure the minimum severity level for scan results using the `--severity` argument.
+
+Available severity levels:
+
+- `low`
+- `medium`
+- `high`
+- `critical`
+
+**Set the minimum severity to LOW:**
+
+```bash
+maudit --severity low
+```
+
+**Set the minimum severity to MEDIUM:**
+
+```bash
+maudit --severity medium
+```
+
+**Set the minimum severity to HIGH:**
+
+```bash
+maudit --severity high
+```
+
+**Set the minimum severity to CRITICAL:**
+
+```bash
+maudit --severity critical
+```
+
+The selected severity threshold is saved persistently in the global TOML configuration file and applies to subsequent scans.
+
+Only findings matching the configured minimum severity or higher are displayed.
+
 ### Running Security Audits
 
 Analyze a Python project:
@@ -190,7 +229,7 @@ show_summary = true
 | Section | Option | Description |
 |---|---|---|
 | `rules` | `disabled` | Security rule IDs excluded from scan results. |
-| `severity` | `minimum` | Minimum severity displayed in scan results. |
+| `severity` | `minimum` | Minimum severity threshold for scan results. |
 | `report` | `enabled` | Enables or disables JSON report generation. |
 | `report` | `output` | Specifies the JSON report output path. |
 | `output` | `colors` | Enables or disables colored terminal output. |
