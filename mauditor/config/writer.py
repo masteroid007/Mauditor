@@ -110,6 +110,6 @@ def set_severity(severity: str) -> None:
         raise ValueError("Severity must be one of: low, medium, high, critical.")
 
     config = get_config()
-    config["rules"]["severity"] = severity
+    config["severity"]["minimum"] = severity
 
     _save_config(config)
