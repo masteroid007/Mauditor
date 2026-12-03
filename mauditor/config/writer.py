@@ -105,9 +105,12 @@ def enable_rules(rule_ids: list[str]) -> list[str]:
     return newly_enabled
 
 def set_severity(severity: str) -> None:
-    severity = severity.lower()
-    if severity not in ["low", "medium", "high", "critical"]:
-        raise ValueError("Severity must be one of: low, medium, high, critical.")
+    severity = severity.upper()
+
+    if severity not in ["LOW", "MEDIUM", "HIGH", "CRITICAL"]:
+        raise ValueError(
+            "Severity must be one of: low, medium, high, critical."
+        )
 
     config = get_config()
     config["severity"]["minimum"] = severity
