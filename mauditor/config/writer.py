@@ -116,3 +116,14 @@ def set_severity(severity: str) -> None:
     config["severity"]["minimum"] = severity
 
     _save_config(config)
+
+def set_report(enable: str) -> None:
+    enable = enable.lower()
+
+    if enable not in ["true", "false"]:
+        raise ValueError("Report must be 'true' or 'false'.")
+
+    config = get_config()
+    config["report"]["enabled"] = enable == "true"
+
+    _save_config(config)
