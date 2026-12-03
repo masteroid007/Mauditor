@@ -71,3 +71,22 @@ def test_report_option(
 
     assert exit_code == 0
     assert f"Report generation has been {expected_message}." in captured.out
+
+def test_enable_and_disable_together(monkeypatch):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "mauditor",
+            "--rules",
+            "--disable",
+            "SEC001",
+            "--enable",
+            "SEC002",
+        ],
+    )
+
+    with pytest.raises(SystemExit) as error:
+        main()
+
+    assert error.value.code == 2
