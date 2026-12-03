@@ -439,7 +439,7 @@ def main() -> int:
             directory=str(target.resolve()),
         )
 
-        report_path = report.write_json("reports")
+        report_path = report.write_json()
 
         if config.get("output", {}).get("colors", True):
             log.success(f"Report generated: {report_path}")
