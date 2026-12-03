@@ -331,6 +331,9 @@ def print_summary(
 def main() -> int:
     parser = create_parser()
     args = parser.parse_args()
+    if args.disable and args.enable:
+        parser.error("--disable and --enable cannot be used together.")
+        
     config = get_config()
     
     if args.report:
@@ -339,7 +342,7 @@ def main() -> int:
         except ValueError as error:
             parser.error(str(error))
         
-        status = "enabled" if args.report.lower() == "true" else "disabled"
+        status = "enabled" if args.report.lower() == "enable" else "disabled"
         print(f"Report generation has been {status}.")
         return 0
     
@@ -356,9 +359,6 @@ def main() -> int:
         parser.error(
             "--disable can only be used together with --rules."
         )
-        
-    if args.disable and args.enable:
-        parser.error("--disable and --enable cannot be used together.")
     
     if args.disable:
         try:
@@ -404,12 +404,6 @@ def main() -> int:
         return 0
 
     target = args.target
-
-    if target is None:
-        parser.error(
-            "Target path is required. "
-            "Please specify a directory to analyze."
-        )
 
     if not target.exists():
         parser.error(f"Target does not exist: {target}")
