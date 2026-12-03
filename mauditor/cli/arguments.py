@@ -39,7 +39,7 @@ def create_parser() -> argparse.ArgumentParser:
             "  maudit /path/to/project\n"
             "  maudit --version\n"
             "  maudit --rules\n"
-            "  maudit --noreport ./my-project\n\n"
+            "  maudit --report enable\n\n"
             "Project:\n"
             "  https://github.com/masteroid007/MasterAuditor"
         ),

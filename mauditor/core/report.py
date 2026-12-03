@@ -87,9 +87,10 @@ class Report:
             ],
         }
 
-    def write_json(self, directory: str) -> str:
-        report_path = Path(
-            get_config().get("report", {}).get("output", "reports/report.json")
+    def write_json(self) -> str:
+        self.config.get("report", {}).get(
+            "output",
+            "reports/report.json"
         )
 
         report_path.parent.mkdir(parents=True, exist_ok=True)
