@@ -47,6 +47,14 @@ def create_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
+    "target",
+    nargs="?",
+    type=Path,
+    default=Path("."),
+    help="Target directory to audit.",
+)
+
+    parser.add_argument(
         "--version",
         action="version",
         version=f"%(prog)s {__version__}",
