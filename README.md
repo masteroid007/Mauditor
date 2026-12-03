@@ -186,18 +186,30 @@ The selected severity threshold is saved persistently in the global TOML configu
 
 Only findings matching the configured minimum severity or higher are displayed.
 
+### Report Generation
+
+Mauditor allows you to enable or disable automatic JSON report generation directly from the command line.
+
+**Enable report generation:**
+
+```bash
+maudit --report enable
+```
+
+**Disable report generation:**
+
+```bash
+maudit --report disable
+```
+
+The selected preference is saved persistently in the global TOML configuration file and applies to subsequent scans.
+
 ### Running Security Audits
 
 Analyze a Python project:
 
 ```bash
 maudit ./my-project
-```
-
-Run a scan without generating a JSON report:
-
-```bash
-maudit ./my-project --noreport
 ```
 
 ## Configuration
