@@ -46,3 +46,28 @@ def test_file_instead_of_directory(monkeypatch, tmp_path):
         main()
 
     assert error.value.code == 2
+
+@pytest.mark.parametrize(
+    ("report_option", "expected_message"),
+    [
+        ("enable", "enabled"),
+        ("disable", "disabled"),
+    ],
+)
+def test_report_option(
+    monkeypatch,
+    capsys,
+    report_option,
+    expected_message,
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["mauditor", "--report", report_option],
+    )
+
+    exit_code = main()
+    captured = capsys.readouterr()
+
+    assert exit_code == 0
+    assert f"Report generation has been {expected_message}." in captured.out
