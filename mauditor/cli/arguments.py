@@ -80,9 +80,9 @@ def create_parser() -> argparse.ArgumentParser:
     )
     
     parser.add_argument(
-        "--noreport",
-        action="store_true",
-        help="Do not generate a report file.",
+        "--report",
+        metavar="enable|disable",
+        help="Enable or disable report generation.",
     )
 
     return parser
@@ -418,7 +418,6 @@ def main() -> int:
 
     report_enabled = (
         config.get("report", {}).get("enabled", True)
-        and not args.noreport
     )
 
     if report_enabled:
