@@ -114,3 +114,18 @@ def test_enable_without_rules(monkeypatch):
         main()
 
     assert error.value.code == 2
+
+def test_default_target_directory(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["mauditor"],
+    )
+
+    exit_code = main()
+
+    captured = capsys.readouterr()
+
+    assert exit_code == 0
+    assert f"Target:  {tmp_path}" in captured.out
