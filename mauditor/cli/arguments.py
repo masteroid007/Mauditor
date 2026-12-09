@@ -419,9 +419,8 @@ def main() -> int:
 
     filtered_findings = filter_findings(findings, config)
 
-    for index, finding in enumerate(findings, start=1):
-        if finding in filtered_findings:
-            print_finding(index, finding)
+    for index, finding in enumerate(filtered_findings, start=1):
+        print_finding(index, finding)
 
     scan_duration = perf_counter() - start_time
 
@@ -434,7 +433,7 @@ def main() -> int:
 
     if report_enabled:
         report = Report(
-            findings=findings,
+            findings=filtered_findings,
             scan_duration=scan_duration,
             directory=str(target.resolve()),
         )
