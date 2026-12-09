@@ -41,7 +41,7 @@ def create_parser() -> argparse.ArgumentParser:
             "  maudit --rules\n"
             "  maudit --report enable\n\n"
             "Project:\n"
-            "  https://github.com/masteroid007/MasterAuditor"
+            "  https://github.com/masteroid007/Mauditor"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
