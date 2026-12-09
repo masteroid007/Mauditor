@@ -217,7 +217,7 @@ maudit ./my-project
 Disable JSON report generation for a single scan:
 
 ```bash
-maudit ./my-project --noreport
+maudit ./my-project --report disable
 ```
 
 ## Configuration
