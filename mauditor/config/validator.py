@@ -16,13 +16,16 @@ def validate_rules(rules: dict) -> None:
     if not isinstance(rules, dict):
         raise TypeError("'rules' must be a table.")
 
-    for key in ("enabled"):
-        if key in rules:
-            if not isinstance(rules[key], list):
-                raise TypeError(f"'rules.{key}' must be a list.")
+    if "disabled" in rules:
+        disabled = rules["disabled"]
 
-            if not all(isinstance(item, str) for item in rules[key]):
-                raise TypeError(f"'rules.{key}' must contain only strings.")
+        if not isinstance(disabled, list):
+            raise TypeError("'rules.disabled' must be a list.")
+
+        if not all(isinstance(item, str) for item in disabled):
+            raise TypeError(
+                "'rules.disabled' must contain only strings."
+            )
 
 
 def validate_severity(severity: dict) -> None:
