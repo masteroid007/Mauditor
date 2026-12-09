@@ -1,3 +1,4 @@
+
 # Mauditor
 
 **A modular security auditing tool for Python projects.**
@@ -7,6 +8,7 @@ Mauditor is an open-source command-line security auditing tool designed to analy
 Built around Python's Abstract Syntax Trees (AST), Mauditor provides an extensible rule-based architecture to detect insecure coding practices, exposed credentials, and potentially dangerous operations.
 
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 ## Features
@@ -15,7 +17,7 @@ Built around Python's Abstract Syntax Trees (AST), Mauditor provides an extensib
 - **138 Security Rules** — Detect a wide range of potentially unsafe coding practices and security vulnerabilities.
 - **14 Security Categories** — Organize security checks into dedicated modules.
 - **Modular Architecture** — Extensible rule system with a centralized registry and dedicated rules engine.
-- **Severity Classification** — Classify findings as CRITICAL, HIGH, MEDIUM, or LOW.
+- **Severity Classification** — Classify findings as CRITICAL, HIGH, MEDIUM, LOW, or INFO.
 - **Structured Findings** — Display security issues with rule IDs, CWE identifiers, file locations, and line numbers.
 - **Configurable Rules** — Enable or disable individual rules or all security rules directly from the command line.
 - **Severity Filtering** — Configure a minimum severity threshold to filter scan results.
@@ -184,7 +186,7 @@ maudit --severity critical
 
 The selected severity threshold is saved persistently in the global TOML configuration file and applies to subsequent scans.
 
-Only findings matching the configured minimum severity or higher are displayed.
+Only findings matching the configured minimum severity or higher are displayed in the terminal and included in the generated JSON report.
 
 ### Report Generation
 
@@ -210,6 +212,12 @@ Analyze a Python project:
 
 ```bash
 maudit ./my-project
+```
+
+Disable JSON report generation for a single scan:
+
+```bash
+maudit ./my-project --noreport
 ```
 
 ## Configuration
@@ -249,7 +257,7 @@ show_summary = true
 
 ## JSON Reports
 
-Mauditor can automatically generate a JSON report after each scan.
+Mauditor can automatically generate a JSON report after each scan when report generation is enabled.
 
 By default, reports are saved in:
 
@@ -258,11 +266,15 @@ reports/
 └── report.json
 ```
 
+The output path can be customized through the global TOML configuration file.
+
 Each report contains three main sections:
 
-- **Metadata** — Tool name, version, generation timestamp, target directory, and scan duration.
+- **Metadata** — Tool name, version, generation timestamp, target directory, scan duration, configured severity filter, and disabled rules.
 - **Summary** — Total number of findings and counts grouped by severity.
 - **Findings** — Detailed information about each detected issue, including rule ID, category, CWE ID, message, file location, line number, and severity.
+
+The report includes only findings that match the configured minimum severity and enabled security rules.
 
 ## Project Architecture
 
@@ -275,6 +287,24 @@ Mauditor follows a modular architecture built around five main components:
 - **Report** — Generates structured JSON reports from scan results.
 
 Security rules are organized into dedicated modules, making it easier to maintain existing checks and introduce new ones.
+
+## Testing
+
+Mauditor uses pytest for automated testing.
+
+Run the complete test suite from the project root:
+
+```bash
+pytest -v
+```
+
+To run tests for a specific component:
+
+```bash
+pytest tests/test_report.py -v
+```
+
+The test suite includes unit tests, CLI tests, and integration tests.
 
 ## Contributing
 
